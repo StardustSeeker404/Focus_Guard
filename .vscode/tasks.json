@@ -2,6 +2,18 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "windres manifest",
+      "type": "shell",
+      "command": "windres",
+      "args": [
+        "${workspaceFolder}\\app.rc",
+        "-O", "coff",
+        "-o", "${workspaceFolder}\\app_res.o"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
       "label": "build GUI (UAC, static)",
       "type": "shell",
       "command": "g++",
@@ -18,7 +30,11 @@
       ],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": ["$gcc"],
-      "group": { "kind": "build", "isDefault": true },
+      "dependsOn": ["windres manifest"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
       "detail": "Build"
     }
   ]
