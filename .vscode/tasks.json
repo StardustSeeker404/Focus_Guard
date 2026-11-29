@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build GUI (UAC, static)",
+      "type": "shell",
+      "command": "g++",
+      "args": [
+        "-g",
+        "-static",
+        "-mwindows",
+        "-municode",
+        "${workspaceFolder}\\main.cpp",
+        "${workspaceFolder}\\ctrlman.cpp",
+        "${workspaceFolder}\\app_res.o",
+        "-o",
+        "${workspaceFolder}\\FocusGuard.exe"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$gcc"],
+      "group": { "kind": "build", "isDefault": true },
+      "detail": "Build"
+    }
+  ]
+}
