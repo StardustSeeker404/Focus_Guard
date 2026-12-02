@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "windres manifest",
+      "type": "shell",
+      "command": "windres",
+      "args": [
+        "${workspaceFolder}\\app.rc",
+        "-O", "coff",
+        "-o", "${workspaceFolder}\\app_res.o"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "build GUI (UAC, static)",
+      "type": "shell",
+      "command": "g++",
+      "args": [
+        "-g",
+        "-static",
+        "-mwindows",
+        "-municode",
+        "${workspaceFolder}\\main.cpp",
+        "${workspaceFolder}\\ctrlman.cpp",
+        "${workspaceFolder}\\app_res.o",
+        "-o",
+        "${workspaceFolder}\\FocusGuard.exe"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$gcc"],
+      "dependsOn": ["windres manifest"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "detail": "Build"
+    }
+  ]
+}
