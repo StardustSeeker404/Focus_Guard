@@ -23,6 +23,25 @@ void OnSlowScan() {
   UpdateWindow(g_hDetail);
 }
 
+static BOOL ConfirmExit(HWND hwnd) {
+  if (!g_focusMode) return TRUE;
+
+  int ret = MessageBoxW(hwnd,
+    L"This will disable the mode first! Are you sure?",
+    L"Focus Guard",
+    MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2);
+  if (ret != IDYES) return FALSE;
+
+  g_focusMode = FALSE;
+  SetWindowTextW(g_hStatus, L"Focus Mode: Switching");
+  SetWindowTextW(g_hDetail, L"Disable the mode will take a few minutes...");
+  UpdateWindow(g_hStatus);
+  UpdateWindow(g_hDetail);
+
+  RestartJiyu(OnSlowScan);
+  return TRUE;
+}
+
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
   switch (msg) {
   case WM_CREATE: {
@@ -85,28 +104,26 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
       }
     }
     if (LOWORD(wParam) == 2) {
-      if (g_focusMode) {
-        int ret = MessageBoxW(hwnd,
-          L"This will disable the mode first! Are you sure?",
-          L"Focus Guard",
-          MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2);
-        if (ret != IDYES) break;
-        g_focusMode = FALSE;
-
-        SetWindowTextW(g_hStatus, L"Focus Mode: Switching");
-        SetWindowTextW(g_hDetail, L"Disable the mode will take a few minutes...");
-        UpdateWindow(g_hStatus);
-        UpdateWindow(g_hDetail);
-
-        RestartJiyu(OnSlowScan);
-      }
-      DestroyWindow(hwnd);
+      if (ConfirmExit(hwnd)) DestroyWindow(hwnd);
     }
     break;
+
+  case WM_CLOSE:
+    if (ConfirmExit(hwnd)) DestroyWindow(hwnd);
+    return 0;
+
+  case WM_SYSCOMMAND:
+    if ((wParam & 0xFFF0) == SC_CLOSE) {
+      if (ConfirmExit(hwnd)) DestroyWindow(hwnd);
+      return 0;
+    }
+    break;
+
   case WM_DESTROY:
     g_focusMode = FALSE;
     PostQuitMessage(0);
     break;
+
   default:
     return DefWindowProcW(hwnd, msg, wParam, lParam);
   }
